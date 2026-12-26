@@ -13,6 +13,7 @@ public class InventoryCardDisplay : MonoBehaviour
     [SerializeField] private Image              starImage1;
     [SerializeField] private Image              starImage2;
     [SerializeField] private Image              starImage3;
+    [SerializeField] private Image              starImage4;
     [SerializeField] private TextMeshProUGUI    itemNameText;
     [SerializeField] private TextMeshProUGUI    scientificNameText;
     [SerializeField] private Image              rarityBadgeImage;
@@ -47,6 +48,7 @@ public class InventoryCardDisplay : MonoBehaviour
         if (starImage1 != null) starImage1.color = starCount >= 1 ? RarityVisuals.ColStarActive : RarityVisuals.ColStarInactive;
         if (starImage2 != null) starImage2.color = starCount >= 2 ? RarityVisuals.ColStarActive : RarityVisuals.ColStarInactive;
         if (starImage3 != null) starImage3.color = starCount >= 3 ? RarityVisuals.ColStarActive : RarityVisuals.ColStarInactive;
+        if (starImage4 != null) starImage4.color = starCount >= 4 ? RarityVisuals.ColStarActive : RarityVisuals.ColStarInactive;
 
         if (itemImage != null)
         {
