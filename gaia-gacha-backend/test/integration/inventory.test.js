@@ -12,8 +12,8 @@ import { supabase } from './helpers/supabaseClients.js';
 import { createStubAuth } from './helpers/stubAuth.js';
 import { getOrCreateTestUser } from './helpers/testUser.js';
 
-const MANGROVE_SEED_ID = 1;
-const CORAL_FRAGMENT_ID = 2;
+const RED_MANGROVE_ID = 1;
+const STAGHORN_CORAL_ID = 2;
 
 let testUserId;
 let testUserToken;
@@ -43,9 +43,9 @@ describe('GET /api/inventory', () => {
 
   it('groups multiple copies of the same item with the correct count', async () => {
     await supabase.from('inventory').insert([
-      { user_id: testUserId, item_id: MANGROVE_SEED_ID },
-      { user_id: testUserId, item_id: MANGROVE_SEED_ID },
-      { user_id: testUserId, item_id: MANGROVE_SEED_ID },
+      { user_id: testUserId, item_id: RED_MANGROVE_ID },
+      { user_id: testUserId, item_id: RED_MANGROVE_ID },
+      { user_id: testUserId, item_id: RED_MANGROVE_ID },
     ]);
 
     const res = await request(testApp).get('/api/inventory');
@@ -53,17 +53,17 @@ describe('GET /api/inventory', () => {
     expect(res.status).toBe(200);
     expect(res.body.items).toHaveLength(1);
     expect(res.body.items[0]).toMatchObject({
-      itemId: MANGROVE_SEED_ID,
-      name: 'Mangrove Seed',
+      itemId: RED_MANGROVE_ID,
+      name: 'Red Mangrove',
       count: 3,
     });
   });
 
   it('groups multiple distinct items separately, each with the correct firstObtainedAt', async () => {
     await supabase.from('inventory').insert([
-      { user_id: testUserId, item_id: MANGROVE_SEED_ID, created_at: '2026-03-01T00:00:00Z' },
-      { user_id: testUserId, item_id: MANGROVE_SEED_ID, created_at: '2026-01-01T00:00:00Z' },
-      { user_id: testUserId, item_id: CORAL_FRAGMENT_ID, created_at: '2026-02-01T00:00:00Z' },
+      { user_id: testUserId, item_id: RED_MANGROVE_ID, created_at: '2026-03-01T00:00:00Z' },
+      { user_id: testUserId, item_id: RED_MANGROVE_ID, created_at: '2026-01-01T00:00:00Z' },
+      { user_id: testUserId, item_id: STAGHORN_CORAL_ID, created_at: '2026-02-01T00:00:00Z' },
     ]);
 
     const res = await request(testApp).get('/api/inventory');
@@ -71,11 +71,11 @@ describe('GET /api/inventory', () => {
     expect(res.status).toBe(200);
     expect(res.body.items).toHaveLength(2);
 
-    const mangrove = res.body.items.find((item) => item.itemId === MANGROVE_SEED_ID);
+    const mangrove = res.body.items.find((item) => item.itemId === RED_MANGROVE_ID);
     expect(mangrove).toMatchObject({ count: 2 });
     expect(new Date(mangrove.firstObtainedAt).toISOString()).toBe('2026-01-01T00:00:00.000Z');
 
-    const coral = res.body.items.find((item) => item.itemId === CORAL_FRAGMENT_ID);
+    const coral = res.body.items.find((item) => item.itemId === STAGHORN_CORAL_ID);
     expect(coral).toMatchObject({ count: 1 });
   });
 
