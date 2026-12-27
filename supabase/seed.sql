@@ -3,7 +3,8 @@
 
 -- --- Items ---
 
--- Ids are fixed because the Unity ItemDefinition assets look items up by id.
+-- Never swap or reuse an id: Unity looks up each item's ItemDefinition asset by it,
+-- and player inventories store only the id. See seed-regen.md.
 INSERT INTO "public"."items" ("id", "name", "rarity", "type", "biome") OVERRIDING SYSTEM VALUE VALUES
 	(1, 'Red Mangrove', 'Common', 'Flora', 'Coastal'),
 	(2, 'Staghorn Coral', 'Rare', 'Fauna', 'Coastal'),

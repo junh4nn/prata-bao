@@ -71,7 +71,7 @@ enabled = true
 sql_paths = ["./seed.sql"]
 # seed.sql holds only static reference data (items, quiz_questions); 
 # live player data (profiles, inventory) is excluded. 
-# See seed-regen.md for how to regenerate it.
+# See seed-regen.md for how to update it.
 
 [db.network_restrictions]
 # Enable management of network restrictions.
