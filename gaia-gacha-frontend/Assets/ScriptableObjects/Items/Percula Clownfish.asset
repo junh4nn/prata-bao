@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 761964ba072eb93409c5b8a1c57c7d26, type: 3}
+  m_Name: Percula Clownfish
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
+  id: 4
+  scientificName: Amphiprion percula
+  itemSprite: {fileID: -3609987141976821617, guid: 3fbd36d7ff0a54a5c91080f0e3cc18b5, type: 3}
+  abilityText: WIP
