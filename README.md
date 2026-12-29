@@ -129,9 +129,9 @@ sequenceDiagram
     alt coins < 10
         API-->>Unity: 400 Not enough coins
     else coins >= 10
-        API->>DB: select id, name, rarity, weight, type from items
+        API->>DB: select id, name, rarity, type from items
         DB-->>API: item pool
-        API->>API: weighted random draw (cumulative weight)
+        API->>API: roll a rarity tier, then pick an item within it
         API->>DB: update profiles set coins = coins - 10
         API->>DB: insert into inventory (user_id, item_id)
         API-->>Unity: 200 item, newBalance
@@ -179,8 +179,8 @@ erDiagram
         int8 id PK
         text name
         text rarity
-        int4 weight
         text type
+        text biome
     }
     INVENTORY {
         int8 id PK
@@ -206,10 +206,10 @@ erDiagram
 
 A few deliberate design choices:
 
-- **`items` is a table, not a hardcoded list.** Drop weights and the item pool can be rebalanced or expanded directly in Supabase, without a redeploy of either the backend or the Unity client.
+- **`items` is a table, not a hardcoded list.** An item's name, rarity, type, and biome can be changed in Supabase without a redeploy. Drop rates are set per rarity tier in the backend, so adding an item never changes the odds of its rarity. A new item also needs a client build, since its picture and scientific name live in the Unity project.
 - **`inventory` has no quantity column.** Every pull inserts a new row, so duplicate pulls of the same item are just additional rows. The `/api/inventory` endpoint groups these by `item_id` and returns a count plus the earliest `created_at` per item, rather than maintaining a running total in the database itself.
 - **`quiz_questions` uses a soft-delete flag (`is_active`)** instead of deleting rows outright, so retired questions stay in the table for record-keeping while no longer being served.
-- **Items are referenced by a stable integer id everywhere** (database, API responses, and the Unity `ItemRegistry`), after an earlier refactor replaced name-based lookups. This avoids subtle bugs where renaming a display text would silently break a lookup.
+- **Items are referenced by a stable integer id everywhere** (database, API responses, and the Unity `ItemRegistry`), after an earlier refactor replaced name-based lookups. This avoids subtle bugs where renaming a display text would silently break a lookup. Ids are never swapped or reused, because `inventory` stores only the id.
 - **`profiles` also carries `username` and `xp` columns** that no current route reads or writes. These are schema groundwork for a profile/leveling feature that has not been built yet.
 
 ---
@@ -251,19 +251,20 @@ Since Milestone 1, every protected route has been brought under a single `requir
 
 **[Proposed]**
 
-Players spend **10 Eco-Coins** per pull. Each pull draws one item from a weighted pool of ecology-themed specimens, seeded initially as:
+Players spend **10 Eco-Coins** per pull. Each pull rolls a rarity tier, then picks evenly among that tier's items. The pool has 8 ecology-themed specimens across 2 biomes:
 
-| Item | Rarity | Drop Rate |
-|------|--------|-----------|
-| Mangrove Seed | Common | 70% |
-| Coral Fragment | Rare | 25% |
-| Giant Sea Turtle Shell | Legendary | 5% |
+| Rarity | Drop Rate | Coastal | Desert |
+|--------|-----------|---------|--------|
+| Common | 65% | Red Mangrove | Tumbleweed |
+| Rare | 25% | Staghorn Coral | Saguaro Cactus |
+| Epic | 7% | Percula Clownfish | Bactrian Camel |
+| Legendary | 3% | Leatherback Sea Turtle | Arabian Oryx |
 
 The pull result is displayed on an **item card** with the item's name, a colour-coded rarity badge, and diamond indicators showing tier.
 
 **[Current Progress]**
 
-The gacha system is fully implemented and JWT-protected. On `POST /api/gacha/pull`, the backend fetches the player's coin balance, rejects the pull if it is below 10, fetches the full `items` table, performs a weighted random draw using cumulative weights, deducts the coins, inserts the result into `inventory`, and returns the item plus the new balance in one response.
+The gacha system is fully implemented and JWT-protected. On `POST /api/gacha/pull`, the backend fetches the player's coin balance, rejects the pull if it is below 10, fetches the full `items` table, rolls a rarity tier by its drop rate, picks an item at random within that tier, deducts the coins, inserts the result into `inventory`, and returns the item plus the new balance in one response.
 
 On the client, item rendering was refactored into a two-layer architecture that separates item data (`ItemDefinition`, `ItemRegistry`) from rendering (`CardDisplay`, the `ItemCard` prefab), and items are now looked up by a stable integer id rather than by name. The pull card itself received a stamp-style visual treatment. The pull button is locked during an in-flight request to prevent duplicate submissions.
 
@@ -288,7 +289,7 @@ The Inventory screen is fully implemented. `GET /api/inventory` returns the play
 
 **[Additional Features]**
 
-- Collection progress tracker: extend the existing collected count into a full "X of Y collected" indicator per biome, once the item pool is expanded.
+- Collection progress tracker: extend the existing collected count into a full "X of Y collected" indicator per biome.
 
 ---
 
@@ -342,7 +343,7 @@ The game has five main screens: Auth, Main Hub, Gacha, Inventory, and Quiz, styl
 
 **[Current Progress]**
 
-All five screens are implemented. The visual system now pairs Cinzel (headings) with Poppins (body text and labels), and defines a consistent palette across rarity tiers (olive Common, teal Rare, gold Legendary) and item types (green Flora, brown Fauna). Rarity diamonds, colour-coded badges, the stamp-style gacha card, and the quiz answer state colours all draw from this shared palette rather than per-screen one-off values.
+All five screens are implemented. The visual system now pairs Cinzel (headings) with Poppins (body text and labels), and defines a consistent palette across rarity tiers (olive Common, teal Rare, purple Epic, gold Legendary) and item types (green Flora, brown Fauna). Rarity diamonds, colour-coded badges, the stamp-style gacha card, and the quiz answer state colours all draw from this shared palette rather than per-screen one-off values.
 
 ---
 
@@ -378,7 +379,7 @@ Milestone 2's goal was to complete the core gameplay loop: a mechanic to earn Ec
 
 **Milestone 3: MVP (target 27 July)**
 - Daily login bonus, carried over from Milestone 2.
-- Expand the item pool to at least 9 items across 3 biomes, carried over from Milestone 2.
+- Expand the item pool to 8 items across 2 biomes (Coastal and Desert) and add an Epic rarity tier, carried over from Milestone 2.
 - Pity system.
 - Collection progress tracker (extending the collected count already shown on the Inventory screen).
 - Polish: animations, sound, transitions.
@@ -407,7 +408,7 @@ The practices below are what "secure, robust, and future-proof" meant concretely
   - Server error responses no longer leak raw database error messages, and the client no longer logs full auth responses or session tokens.
 - **Input validation**: client-side validation (empty fields, password length) runs before any network request; server-side validation (player exists, sufficient coins, valid question id) runs before any database write.
 - **Request locking**: the gacha pull button is disabled during an in-flight request to prevent duplicate submissions and race conditions.
-- **Data-driven design**: the gacha item pool and the quiz question bank both live in Supabase tables rather than being hardcoded, so game design changes (drop rates, new specimens, new questions) do not require a redeploy of either the backend or the client.
+- **Data-driven design**: the gacha item pool and the quiz question bank both live in Supabase tables rather than being hardcoded, so content changes (item names, rarities, new questions) do not require a redeploy of either the backend or the client.
 - **Referential integrity**: items are referenced by a stable integer id end-to-end (database, API, and the Unity `ItemRegistry`), after a refactor removed earlier name-based lookups that were fragile to renaming.
 - **Environment-aware configuration**: a single `BackendConfig` singleton resolves the backend base URL to `localhost` in the Unity editor and to the deployed Fly.io URL in builds, so no per-build code changes are needed. Required environment variables are documented in `.env.example` without committing real secrets.
 - **Containerised deployment**: the backend is packaged with a `Dockerfile` (`node:22-alpine`) and deployed to Fly.io in the Singapore region, with secrets managed through `fly secrets` rather than deployed `.env` files.

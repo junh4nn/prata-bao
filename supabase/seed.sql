@@ -1,43 +1,26 @@
-SET session_replication_role = replica;
+-- Source of truth for static reference data (items, quiz_questions).
+-- Edit this file directly, then apply it to each database: see seed-regen.md.
 
---
--- PostgreSQL database dump
---
+-- --- Items ---
 
--- \restrict jx5Jo7sqsDBUrJwv4fBTYHVtyMRbG0hyo2hQDW0TmChif4tubCvgQvXAl4xGxLe
-
--- Dumped from database version 17.6
--- Dumped by pg_dump version 17.6
-
-SET statement_timeout = 0;
-SET lock_timeout = 0;
-SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
-SET client_encoding = 'UTF8';
-SET standard_conforming_strings = on;
-SELECT pg_catalog.set_config('search_path', '', false);
-SET check_function_bodies = false;
-SET xmloption = content;
-SET client_min_messages = warning;
-SET row_security = off;
-
---
--- Data for Name: items; Type: TABLE DATA; Schema: public; Owner: postgres
---
-
-INSERT INTO "public"."items" ("id", "name", "rarity", "weight", "type") OVERRIDING SYSTEM VALUE VALUES
-	(1, 'Mangrove Seed', 'Common', 70, 'Flora'),
-	(2, 'Coral Fragment', 'Rare', 25, 'Fauna'),
-	(3, 'Giant Sea Turtle Shell', 'Legendary', 5, 'Fauna')
+-- Never swap or reuse an id: Unity looks up each item's ItemDefinition asset by it,
+-- and player inventories store only the id. See seed-regen.md.
+INSERT INTO "public"."items" ("id", "name", "rarity", "type", "biome") OVERRIDING SYSTEM VALUE VALUES
+	(1, 'Red Mangrove', 'Common', 'Flora', 'Coastal'),
+	(2, 'Staghorn Coral', 'Rare', 'Fauna', 'Coastal'),
+	(3, 'Leatherback Sea Turtle', 'Legendary', 'Fauna', 'Coastal'),
+	(4, 'Percula Clownfish', 'Epic', 'Fauna', 'Coastal'),
+	(5, 'Tumbleweed', 'Common', 'Flora', 'Desert'),
+	(6, 'Saguaro Cactus', 'Rare', 'Flora', 'Desert'),
+	(7, 'Bactrian Camel', 'Epic', 'Fauna', 'Desert'),
+	(8, 'Arabian Oryx', 'Legendary', 'Fauna', 'Desert')
 ON CONFLICT (id) DO UPDATE SET
 	name = EXCLUDED.name,
 	rarity = EXCLUDED.rarity,
-	weight = EXCLUDED.weight,
-	type = EXCLUDED.type;	
+	type = EXCLUDED.type,
+	biome = EXCLUDED.biome;
 
---
--- Data for Name: quiz_questions; Type: TABLE DATA; Schema: public; Owner: postgres
---
+-- --- Quiz Questions ---
 
 INSERT INTO "public"."quiz_questions" ("id", "question_text", "option_a", "option_b", "option_c", "correct_index", "explanation", "reward_coins", "is_active") VALUES
 	(1, 'Which gas do plants absorb during photosynthesis?', 'Oxygen', 'Nitrogen', 'Carbon Dioxide', 2, 'Plants absorb CO₂ and use sunlight to convert it into glucose, releasing oxygen as a byproduct.', 10, true),
@@ -60,24 +43,9 @@ ON CONFLICT (id) DO UPDATE SET
 	reward_coins = EXCLUDED.reward_coins,
 	is_active = EXCLUDED.is_active;
 
---
--- Name: items_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
+-- --- Id Counters ---
 
-SELECT pg_catalog.setval('"public"."items_id_seq"', 3, true);
-
-
---
--- Name: quiz_questions_id_seq; Type: SEQUENCE SET; Schema: public; Owner: postgres
---
-
+-- Rows above set their ids explicitly, which does not advance the counters.
+-- Keep each value equal to the highest id in its table.
+SELECT pg_catalog.setval('"public"."items_id_seq"', 8, true);
 SELECT pg_catalog.setval('"public"."quiz_questions_id_seq"', 10, true);
-
-
---
--- PostgreSQL database dump complete
---
-
--- \unrestrict jx5Jo7sqsDBUrJwv4fBTYHVtyMRbG0hyo2hQDW0TmChif4tubCvgQvXAl4xGxLe
-
-RESET ALL;

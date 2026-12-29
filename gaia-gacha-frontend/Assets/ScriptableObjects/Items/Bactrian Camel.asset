@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 761964ba072eb93409c5b8a1c57c7d26, type: 3}
-  m_Name: Mangrove Seed
+  m_Name: Bactrian Camel
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
-  id: 1
-  scientificName: Rhizophora mangle
-  itemSprite: {fileID: 21300000, guid: 9dae303c36164a3ab0ef319baf3333a5, type: 3}
-  abilityText: 
+  id: 7
+  scientificName: Camelus bactrianus
+  itemSprite: {fileID: 8662502999631798060, guid: 6ff1bce1d19b84b3991a380a0cf5e832, type: 3}
+  abilityText: WIP

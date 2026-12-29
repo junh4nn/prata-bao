@@ -1,44 +1,40 @@
-# Seed Data Regeneration
+# Updating Seed Data
 
-How to regenerate `supabase/seed.sql`, which holds only static reference data (`items`, `quiz_questions`). Live player data (`profiles`, `inventory`) and all `auth.*`/`storage.*` schemas must never appear in this file.
+`supabase/seed.sql` is the source of truth for static reference data (`items`, `quiz_questions`). Changes flow one way: edit the file, then apply it to local, staging and prod, in that order.
 
-## Regenerating
+- Do not edit these tables in the dashboard's Table Editor, or the database will drift from the file.
+- Do not regenerate the file with `supabase db dump`, which would overwrite its structure and upserts.
+- Live player data (`profiles`, `inventory`) and all `auth.*`/`storage.*` data must never appear in this file.
 
-Requires the Supabase CLI to be linked to the source project (usually prod):
+## Editing the file
 
-    supabase db dump --data-only -s public -x public.profiles -x public.inventory --file supabase/seed.sql
+**Never swap or reuse an item's `id`.** Two things depend on it:
 
-- `-s public` scopes the dump to the `public` schema only, so `auth.*` data (user accounts, sessions, tokens) is never captured.
-- `-x public.profiles -x public.inventory` excludes live player data, which changes constantly and should not be checked into version control.
+- **Unity** looks up each item's picture and scientific name by `id`, so it must match the `id` on that item's `ItemDefinition` asset.
+- **Player inventories** store only the `id`, so giving it to a different item changes what players already own.
 
-Adding a new **static** table (like `items`)? No changes needed here, it's included automatically as long as it's in the `public` schema and not excluded above.
+Ids are permanent labels, so they do not need to follow rarity order.
 
-Adding a new **live/dynamic** table instead? Add `-x public.<table>` to the command above and regenerate.
+- **Change a row:** edit its values and keep its `id`.
+- **Add a row:** give it the next unused `id`, then update that table's `setval` at the end of the file to the new highest id.
+- **Remove a row:** delete it from the file, then run a one-off `DELETE` on each database. Upserts add and update rows but never delete them. Deleting an item that players own is blocked by the foreign key from `inventory`.
+- **Add or remove a column:** write a migration, then update both the `INSERT` column list and the `ON CONFLICT ... DO UPDATE SET` list.
 
-## After regenerating: convert to upserts
+Every `INSERT` must stay an upsert (`ON CONFLICT (id) DO UPDATE`), so the file can be re-run safely against a database that already has rows.
 
-`db dump` only ever produces plain `INSERT INTO ... VALUES (...)` statements. These must be manually converted to `ON CONFLICT (id) DO UPDATE` upserts, so `supabase db push --include-seed` can be re-run safely against a database that already has rows (a plain `INSERT` would otherwise fail with duplicate-key errors).
+## Applying it
 
-**`items`**
-```sql
-ON CONFLICT (id) DO UPDATE SET
-	name = EXCLUDED.name,
-	rarity = EXCLUDED.rarity,
-	weight = EXCLUDED.weight,
-	type = EXCLUDED.type;
-```
+**Local** (wipes the local database, then runs all migrations followed by the seed):
 
-**`quiz_questions`**
-```sql
-ON CONFLICT (id) DO UPDATE SET
-	question_text = EXCLUDED.question_text,
-	option_a = EXCLUDED.option_a,
-	option_b = EXCLUDED.option_b,
-	option_c = EXCLUDED.option_c,
-	correct_index = EXCLUDED.correct_index,
-	explanation = EXCLUDED.explanation,
-	reward_coins = EXCLUDED.reward_coins,
-	is_active = EXCLUDED.is_active;
-```
+    supabase db reset
 
-If either table's columns change, update the corresponding `ON CONFLICT` clause above to match.
+**Staging, then prod:**
+
+1. Push any new migrations. Check which project is linked first, because `db push` goes to whichever one that is:
+
+       supabase link --project-ref <ref>
+       supabase db push --linked
+
+2. Paste the whole of `seed.sql` into that project's SQL Editor and run it.
+
+Do not use `supabase db push --include-seed` for updates. Once a seed file has been applied that way, later edits only update its recorded hash and the SQL is not run (checked in CLI v2.109.1).

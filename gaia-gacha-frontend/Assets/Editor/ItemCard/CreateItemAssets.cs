@@ -18,9 +18,14 @@ public static class CreateItemAssets
 
     static readonly ItemData[] Items = new[]
     {
-        new ItemData { id = 1, displayName = "Mangrove Seed",          scientificName = "Rhizophora mangle",    spritePath = "Assets/Sprites/item_mangrove_seed.png",  abilityText = "" },
-        new ItemData { id = 2, displayName = "Coral Fragment",         scientificName = "Acropora cervicornis", spritePath = "Assets/Sprites/item_coral_fragment.png", abilityText = "" },
-        new ItemData { id = 3, displayName = "Giant Sea Turtle Shell", scientificName = "Chelonia mydas",       spritePath = "Assets/Sprites/item_sea_turtle.png",     abilityText = "" },
+        new ItemData { id = 1, displayName = "Red Mangrove",           scientificName = "Rhizophora mangle",    spritePath = "Assets/Sprites/item_red_mangrove.png",     abilityText = "WIP" },
+        new ItemData { id = 2, displayName = "Staghorn Coral",         scientificName = "Acropora cervicornis", spritePath = "Assets/Sprites/item_staghorn_coral.png",    abilityText = "WIP" },
+        new ItemData { id = 3, displayName = "Leatherback Sea Turtle", scientificName = "Dermochelys coriacea", spritePath = "Assets/Sprites/item_leatherback_sea_turtle.png",        abilityText = "WIP" },
+        new ItemData { id = 4, displayName = "Percula Clownfish",      scientificName = "Amphiprion percula",   spritePath = "Assets/Sprites/item_percula_clownfish.png", abilityText = "WIP" },
+        new ItemData { id = 5, displayName = "Tumbleweed",             scientificName = "Kali tragus",          spritePath = "Assets/Sprites/item_tumbleweed.png",        abilityText = "WIP" },
+        new ItemData { id = 6, displayName = "Saguaro Cactus",         scientificName = "Carnegiea gigantea",   spritePath = "Assets/Sprites/item_saguaro_cactus.png",    abilityText = "WIP" },
+        new ItemData { id = 7, displayName = "Bactrian Camel",         scientificName = "Camelus bactrianus",   spritePath = "Assets/Sprites/item_bactrian_camel.png",    abilityText = "WIP" },
+        new ItemData { id = 8, displayName = "Arabian Oryx",           scientificName = "Oryx leucoryx",        spritePath = "Assets/Sprites/item_arabian_oryx.png",      abilityText = "WIP" },
     };
 
     [MenuItem("GaiaGacha/ItemCard/Create Item Assets", priority = 100)]

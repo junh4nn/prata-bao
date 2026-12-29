@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 761964ba072eb93409c5b8a1c57c7d26, type: 3}
-  m_Name: Coral Fragment
+  m_Name: Leatherback Sea Turtle
   m_EditorClassIdentifier: Assembly-CSharp::ItemDefinition
-  id: 2
-  scientificName: Acropora cervicornis
-  itemSprite: {fileID: 21300000, guid: d00261684cad41b38275d669a4a29097, type: 3}
-  abilityText: 
+  id: 3
+  scientificName: Dermochelys coriacea
+  itemSprite: {fileID: 8229979369647527048, guid: 0b0ce765ae928418ab0dbc1b05d40eec, type: 3}
+  abilityText: WIP

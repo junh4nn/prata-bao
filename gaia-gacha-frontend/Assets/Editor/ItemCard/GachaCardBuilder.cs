@@ -80,23 +80,28 @@ public static class GachaCardBuilder
 
         // Stars row
         var starsRow = UIConstants.MakeRect(revealedState.transform, "StarsRow");
-        UIConstants.SetAnchored(starsRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(80, 20));
+        UIConstants.SetAnchored(starsRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(108, 20));
         starsRow.anchoredPosition = new Vector2(0, -90);
 
         var star1 = UIConstants.MakeImage(starsRow.transform, "Star1", null, UIConstants.ColGold);
         UIConstants.SetAnchored(star1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 16));
-        star1.rectTransform.anchoredPosition = new Vector2(-28, 0);
+        star1.rectTransform.anchoredPosition = new Vector2(-42, 0);
         star1.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         var star2 = UIConstants.MakeImage(starsRow.transform, "Star2", null, new Color(0.2f, 0.32f, 0.24f));
         UIConstants.SetAnchored(star2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 16));
-        star2.rectTransform.anchoredPosition = new Vector2(0, 0);
+        star2.rectTransform.anchoredPosition = new Vector2(-14, 0);
         star2.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         var star3 = UIConstants.MakeImage(starsRow.transform, "Star3", null, new Color(0.2f, 0.32f, 0.24f));
         UIConstants.SetAnchored(star3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 16));
-        star3.rectTransform.anchoredPosition = new Vector2(28, 0);
+        star3.rectTransform.anchoredPosition = new Vector2(14, 0);
         star3.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+
+        var star4 = UIConstants.MakeImage(starsRow.transform, "Star4", null, new Color(0.2f, 0.32f, 0.24f));
+        UIConstants.SetAnchored(star4.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16, 16));
+        star4.rectTransform.anchoredPosition = new Vector2(42, 0);
+        star4.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         // Type icon background: rounded-square chip behind the icon, coloured by type
         var typeIconBg = UIConstants.MakeImage(revealedState.transform, "TypeIconBg", s_UISprite, Color.white);
@@ -153,6 +158,7 @@ public static class GachaCardBuilder
         so.FindProperty("starImage1").objectReferenceValue         = star1;
         so.FindProperty("starImage2").objectReferenceValue         = star2;
         so.FindProperty("starImage3").objectReferenceValue         = star3;
+        so.FindProperty("starImage4").objectReferenceValue         = star4;
         so.FindProperty("itemNameText").objectReferenceValue       = itemNameTmp;
         so.FindProperty("scientificNameText").objectReferenceValue = sciNameTmp;
         so.FindProperty("rarityBadgeImage").objectReferenceValue       = rarityBadge;

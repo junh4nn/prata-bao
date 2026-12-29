@@ -3,24 +3,31 @@
 
 import express from 'express';
 
-// Selects an item at random, weighted by each item's `weight` field, using a
-// cumulative-weight roll. Exported at module level so that unit tests can
-// exercise it directly (empty pool, single item, zero-weight items) without a real
-// Supabase call.
+// Drop rates by rarity tier, in percent.
+const RARITY_WEIGHTS = { Common: 65, Rare: 25, Epic: 7, Legendary: 3 };
+
+// Selects an item in two stages: rolls a rarity tier, then picks evenly among that
+// tier's items, so adding an item never changes the odds of its rarity. Tiers with
+// no items are skipped, and the rest keep their relative odds. Exported at module
+// level so that unit tests can exercise it directly without a real Supabase call.
 export function selectWeightedRandomItem(items) {
-  const roll = Math.random() * 100;
-  let selectedItem = items[0];
+  // 1. Keep Only Tiers That Have Items
+  const tiers = Object.entries(RARITY_WEIGHTS)
+    .filter(([rarity]) => items.some((item) => item.rarity === rarity));
+  if (tiers.length === 0) return undefined;
+
+  // 2. Roll a Rarity Tier
+  const totalWeight = tiers.reduce((sum, [, weight]) => sum + weight, 0);
+  const roll = Math.random() * totalWeight;
   let cumulativeWeight = 0;
+  const [selectedRarity] = tiers.find(([, weight]) => {
+    cumulativeWeight += weight;
+    return roll < cumulativeWeight;
+  });
 
-  for (const item of items) {
-    cumulativeWeight += item.weight;
-    if (roll < cumulativeWeight) {
-      selectedItem = item;
-      break;
-    }
-  }
-
-  return selectedItem;
+  // 3. Pick Evenly Within the Tier
+  const pool = items.filter((item) => item.rarity === selectedRarity);
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 export default function (supabase, requireAuth) {
@@ -54,7 +61,7 @@ export default function (supabase, requireAuth) {
       // 3. Select a Weighted Random Item
       const { data: items, error: itemsError } = await supabase
         .from('items')
-        .select('id, name, rarity, weight, type');
+        .select('id, name, rarity, type');
 
       if (itemsError || !items || items.length === 0) {
         console.error("Fetch Items Error:", JSON.stringify(itemsError, null, 2));

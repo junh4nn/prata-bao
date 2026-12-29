@@ -192,23 +192,28 @@ public static class InventoryLayoutBuilder
         itemImg.rectTransform.anchoredPosition = new Vector2(0, -92);
 
         var starsRow = UIConstants.MakeRect(cardFace.transform, "StarsRow");
-        UIConstants.SetAnchored(starsRow, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(90, 18));
+        UIConstants.SetAnchored(starsRow, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(116, 18));
         starsRow.anchoredPosition = new Vector2(0, -180);
 
         var star1 = UIConstants.MakeImage(starsRow.transform, "Star1", null, UIConstants.ColGold);
         UIConstants.SetAnchored(star1.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, 18));
-        star1.rectTransform.anchoredPosition = new Vector2(-26, 0);
+        star1.rectTransform.anchoredPosition = new Vector2(-39, 0);
         star1.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         var star2 = UIConstants.MakeImage(starsRow.transform, "Star2", null, new Color(0.2f, 0.32f, 0.24f));
         UIConstants.SetAnchored(star2.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, 18));
-        star2.rectTransform.anchoredPosition = new Vector2(0, 0);
+        star2.rectTransform.anchoredPosition = new Vector2(-13, 0);
         star2.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         var star3 = UIConstants.MakeImage(starsRow.transform, "Star3", null, new Color(0.2f, 0.32f, 0.24f));
         UIConstants.SetAnchored(star3.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, 18));
-        star3.rectTransform.anchoredPosition = new Vector2(26, 0);
+        star3.rectTransform.anchoredPosition = new Vector2(13, 0);
         star3.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
+
+        var star4 = UIConstants.MakeImage(starsRow.transform, "Star4", null, new Color(0.2f, 0.32f, 0.24f));
+        UIConstants.SetAnchored(star4.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(18, 18));
+        star4.rectTransform.anchoredPosition = new Vector2(39, 0);
+        star4.rectTransform.localRotation = Quaternion.Euler(0, 0, 45);
 
         var itemNameTmp = UIConstants.MakeTMP(cardFace.transform, "ItemNameText", "", 20, UIConstants.ColTextPrimary, FontStyles.Normal, s_CinzelSemiBold);
         UIConstants.SetAnchored(itemNameTmp.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(240, 30));
@@ -285,6 +290,7 @@ public static class InventoryLayoutBuilder
         so.FindProperty("starImage1").objectReferenceValue             = star1;
         so.FindProperty("starImage2").objectReferenceValue             = star2;
         so.FindProperty("starImage3").objectReferenceValue             = star3;
+        so.FindProperty("starImage4").objectReferenceValue             = star4;
         so.FindProperty("itemNameText").objectReferenceValue           = itemNameTmp;
         so.FindProperty("scientificNameText").objectReferenceValue     = sciNameTmp;
         so.FindProperty("rarityBadgeImage").objectReferenceValue       = rarityBadge;

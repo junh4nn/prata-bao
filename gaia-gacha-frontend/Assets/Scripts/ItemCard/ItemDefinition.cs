@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum Rarity { Common, Rare, Legendary }
+public enum Rarity { Common, Rare, Epic, Legendary }
 
 [CreateAssetMenu(menuName = "GaiaGacha/Item Definition")]
 public class ItemDefinition : ScriptableObject
